@@ -1,0 +1,10 @@
+repoServer:
+  volumes:
+    - name: local-repos
+      hostPath:
+        path: /local-repos
+        type: Directory
+  volumeMounts:
+    - name: local-repos
+      mountPath: /local-repos
+      readOnly: true

@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: demo-nginx-html
+  namespace: demo
+data:
+  index.html: |
+    <!doctype html>
+    <html lang="de">
+      <head><title>ArgoCD POC</title></head>
+      <body>
+        <h1>demo.localhost</h1>
+        <p>Diese App wird von der App-of-Apps-Root-Application <code>bootstrap</code> ausgerollt.</p>
+      </body>
+    </html>

@@ -31,6 +31,8 @@ Browser ──:80/:443──► extraPortMappings ──► Traefik (NodePort 30
 
 ## Schnellstart (lokaler Modus)
 
+> **Vor dem Merge dieses PRs zuerst den Abschnitt [PR-Branch testen](#pr-branch-testen-vor-dem-merge) lesen:** `main` enthält noch nicht die POC-Dateien.
+
 ```bash
 ./scripts/up.sh
 ```
@@ -43,6 +45,45 @@ Das führt nacheinander aus:
 4. `scripts/04-bootstrap-root-app.sh` – installiert die Root-Application
 
 Die Einzelschritte können auch separat ausgeführt werden. Zentrale Konfiguration: `config/env.sh`.
+
+## PR-Branch testen (vor dem Merge)
+
+Solange dieser PR nicht gemergt ist, enthält `main` nur die initiale README. Die POC-Dateien liegen im Branch `vibe/argocd-kargo-poc-48811c`. `TARGET_REVISION` muss deshalb auf einen Branch zeigen, der diese Dateien tatsächlich enthält.
+
+### Lokal-Modus
+
+Den PR-Stand in einen neuen lokalen Branch holen:
+
+```bash
+cd /pfad/zu/argocd-kargo-local
+git fetch origin vibe/argocd-kargo-poc-48811c
+git switch -c poc-lokal FETCH_HEAD
+```
+
+Falls `poc-lokal` bereits existiert, einen anderen Branch-Namen wählen. Danach in `config/env.sh` setzen:
+
+```bash
+export GIT_SOURCE="local"
+export LOCAL_REPO_HOST_PATH="/pfad/zu/argocd-kargo-local"
+export TARGET_REVISION="poc-lokal"
+```
+
+`LOCAL_REPO_HOST_PATH` muss auf das Wurzelverzeichnis genau dieses Klons zeigen. `TARGET_REVISION` muss ein Branch in diesem Klon sein, der die Dateien **committet** enthält. Uncommittete Änderungen sieht ArgoCD nicht.
+
+Bei einer Neuinstallation anschließend `./scripts/up.sh` ausführen. Bei einem bereits bestehenden Cluster reicht `./scripts/04-bootstrap-root-app.sh`, um die Root-Application mit der korrigierten Revision zu aktualisieren.
+
+### Remote-Modus
+
+In `config/env.sh` setzen:
+
+```bash
+export GIT_SOURCE="remote"
+export TARGET_REVISION="vibe/argocd-kargo-poc-48811c"
+```
+
+Danach ebenfalls neu installieren oder bei einem bestehenden Cluster `./scripts/04-bootstrap-root-app.sh` ausführen.
+
+Alternativ kann der PR gemergt werden. Danach enthält auch `main` die POC-Dateien und `TARGET_REVISION="main"` kann verwendet werden.
 
 ## Zugriff
 
@@ -146,6 +187,7 @@ Details, Verifikationsnachweise und Grenzen: [docs/local-git-repo.md](docs/local
 
 ## Troubleshooting
 
+- **`bootstrap/apps: app path does not exist`:** ArgoCD liest einen Git-Stand ohne dieses Verzeichnis. Prüfen, ob `TARGET_REVISION` auf einen Branch mit den POC-Dateien zeigt; vor dem PR-Merge ist das nicht `main`. Siehe [PR-Branch testen](#pr-branch-testen-vor-dem-merge). Im Lokal-Modus zusätzlich `LOCAL_REPO_HOST_PATH` prüfen und sicherstellen, dass die Dateien committed sind. Nach der Korrektur `./scripts/04-bootstrap-root-app.sh` erneut ausführen.
 - **`*.localhost` nicht erreichbar:** /etc/hosts-Eintrag siehe oben.
 - **Ports belegt:** `HTTP_HOST_PORT=8080 HTTPS_HOST_PORT=8443` setzen und Cluster neu erstellen.
 - **`detected dubious ownership` im Repo-Server:** Custom-Image wurde nicht gebaut/geladen → `scripts/03-install-argocd.sh` erneut ausführen.

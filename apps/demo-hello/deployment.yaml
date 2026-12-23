@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-hello
+  namespace: hello
+  labels:
+    app: demo-hello
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: demo-hello
+  template:
+    metadata:
+      labels:
+        app: demo-hello
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          ports:
+            - containerPort: 80

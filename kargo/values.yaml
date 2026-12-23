@@ -1,0 +1,13 @@
+api:
+  host: kargo.localhost
+  tls:
+    enabled: false
+  ingress:
+    enabled: true
+    ingressClassName: traefik
+    pathType: Prefix
+    tls:
+      enabled: false
+  argocd:
+    urls:
+      "": http://argocd.localhost
